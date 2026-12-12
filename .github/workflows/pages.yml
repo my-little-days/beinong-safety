@@ -1,0 +1,42 @@
+name: 北農平台自動日期與部署
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: 更新民國日期
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import re
+          d = datetime.now(ZoneInfo('Asia/Taipei'))
+          value = f'{d.year-1911}/{d.month:02d}/{d.day:02d}'
+          for name in ['index.html', 'beinong-instructor-ordered.html']:
+              p = Path(name)
+              s = p.read_text(encoding='utf-8')
+              s, n = re.subn(r'(<span\s+data-update-date\b[^>]*>)[^<]*(</span>)', lambda m: m[1]+value+m[2], s)
+              if not n: raise RuntimeError(f'Missing date: {name}')
+              p.write_text(s, encoding='utf-8')
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
+        id: deploy
