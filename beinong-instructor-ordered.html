@@ -43,7 +43,7 @@ function group(i) {
     }).join('');
     maps = `<div class="floor-cards">${cards}</div>`;
   }
-  stage.innerHTML = `<h1>${title}</h1><div class="grid">${menu}${i===1?btn('飲水機配置導覽（共9台）','waterMenu()'):''}</div>${maps}`;
+  stage.innerHTML = `<h1>${title}</h1><div class="grid">${menu}${i===1?btn('飲水機配置導覽','waterMenu()'):''}</div>${maps}`;
   stage.scrollTop = 0;
   status();
 }
